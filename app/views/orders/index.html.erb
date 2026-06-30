@@ -1,0 +1,85 @@
+<% content_for :title, "Заказы" %>
+
+<header class="site-header">
+  <a class="brand" href="<%= root_path %>" aria-label="Главная">
+    <span class="brand__mark">T</span>
+    <span class="brand__text">Testwork</span>
+  </a>
+
+  <%= render "shared/user_summary",
+    user: @current_user,
+    rub_account: @rub_account,
+    rub_currency: @rub_currency,
+    current_order: @current_order %>
+</header>
+
+<main class="orders-page">
+  <section class="orders-page__intro" aria-labelledby="orders-title">
+    <p class="storefront__eyebrow">Оформление</p>
+    <h1 id="orders-title">Заказы</h1>
+  </section>
+
+  <% if @orders.any? %>
+    <section class="orders-list" aria-label="Список заказов">
+      <% @orders.each_with_index do |order, index| %>
+        <details class="order-card" <%= "open" if index.zero? %>>
+          <summary class="order-card__toggle-summary">
+            <div class="order-card__main">
+              <div>
+                <span class="order-card__label">Заказ</span>
+                <h2>№<%= order.id %></h2>
+              </div>
+
+              <div class="order-card__created">
+                <span class="order-card__label">Создан</span>
+                <strong><%= order.created_at.strftime("%d.%m.%Y %H:%M") %></strong>
+              </div>
+
+              <span class="order-card__status order-card__status--<%= order.status %>"><%= order.status %></span>
+              <span class="order-card__toggle-icon" aria-hidden="true"></span>
+            </div>
+          </summary>
+
+          <div class="order-card__details">
+            <div class="order-card__summary">
+              <div>
+                <span class="order-card__label">Товары</span>
+                <strong><%= order.total_quantity %></strong>
+              </div>
+              <div>
+                <span class="order-card__label">Сумма</span>
+                <strong><%= format_money(order.total_amount, @rub_currency) %></strong>
+              </div>
+            </div>
+
+            <% if order.order_products.any? %>
+              <ul class="order-card__products">
+                <% order.order_products.each do |order_product| %>
+                  <li>
+                    <span><%= order_product.product.name %></span>
+                    <span class="order-card__product-meta">
+                      <strong><%= format_money(order_product.product.price, order_product.product.currency) %></strong>
+                      <span><%= order_product.quantity %> шт.</span>
+                    </span>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+
+            <% if order.created? || order.pending? %>
+              <div class="order-card__actions <%= "order-card__actions--split" if order.created? %>">
+                <%= button_to "отмена", cancel_order_path(order), method: :post, class: "order-card__cancel-button", form: { class: "order-card__cancel-form" } %>
+
+                <% if order.created? %>
+                  <%= button_to "купить", buy_order_path(order), method: :post, class: "order-card__buy-button", form: { class: "order-card__buy-form" } %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    </section>
+  <% else %>
+    <p class="orders-page__empty">Заказов пока нет.</p>
+  <% end %>
+</main>

@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      TESTWORK_DATABASE_PASSWORD: postgres
+      SECRET_KEY_BASE: dummy
+    ports:
+      - "3000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: testwork
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: testwork_production
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testwork -d testwork_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

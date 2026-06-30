@@ -1,0 +1,44 @@
+<% content_for :title, "Витрина продуктов" %>
+
+<header class="site-header">
+  <a class="brand" href="<%= root_path %>" aria-label="Главная">
+    <span class="brand__mark">T</span>
+    <span class="brand__text">Testwork</span>
+  </a>
+
+  <%= render "shared/user_summary",
+    user: @current_user,
+    rub_account: @rub_account,
+    rub_currency: @rub_currency,
+    current_order: @current_order %>
+</header>
+
+<main class="storefront">
+  <section class="storefront__intro" aria-labelledby="storefront-title">
+    <p class="storefront__eyebrow">Каталог</p>
+    <h1 id="storefront-title">Витрина продуктов</h1>
+    <p class="storefront__lead">Выберите товар сейчас, а оплату и оформление покупки подключим следующим шагом.</p>
+  </section>
+
+  <section class="product-grid" aria-label="Товары">
+    <% @products.each do |product| %>
+      <article class="product-card">
+        <div class="product-card__media">
+          <% if product.image_path.present? %>
+            <%= image_tag product.image_path, alt: product.name, loading: "lazy" %>
+          <% else %>
+            <div class="product-card__placeholder" aria-hidden="true"></div>
+          <% end %>
+        </div>
+
+        <div class="product-card__body">
+          <h2><%= product.name %></h2>
+          <div class="product-card__footer">
+            <p class="product-card__price"><%= format_money(product.price, product.currency) %></p>
+            <%= button_to "Купить", product_buy_path(product), method: :post, class: "product-card__button", form: { class: "product-card__form" } %>
+          </div>
+        </div>
+      </article>
+    <% end %>
+  </section>
+</main>

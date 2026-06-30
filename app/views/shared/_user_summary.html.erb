@@ -1,0 +1,28 @@
+<div class="user-summary">
+  <section class="user-summary__account" aria-label="Покупатель и счёт">
+    <div class="user-summary__identity">
+      <span class="user-summary__label">Покупатель</span>
+      <strong><%= user&.name.presence || user&.email || "Гость" %></strong>
+    </div>
+    <div class="user-summary__balance">
+      <span class="user-summary__label">Баланс</span>
+      <strong><%= format_money(rub_account&.balance, rub_currency) %></strong>
+    </div>
+  </section>
+
+  <% if current_order.present? %>
+    <section class="user-summary__current-order" aria-label="Текущий заказ">
+      <div class="user-summary__order-metrics">
+        <div class="user-summary__order">
+          <span class="user-summary__label">В заказе</span>
+          <strong><%= current_order.total_quantity %> товаров</strong>
+        </div>
+        <div class="user-summary__order">
+          <span class="user-summary__label">Сумма</span>
+          <strong><%= format_money(current_order.total_amount, rub_currency) %></strong>
+        </div>
+      </div>
+      <%= link_to "Оформить", orders_path, class: "user-summary__checkout" %>
+    </section>
+  <% end %>
+</div>
